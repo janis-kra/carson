@@ -23,3 +23,18 @@
   - All 34 tests pass successfully with python3 -m unittest
   - Python syntax validation done with py_compile module (mypy not available)
 ---
+## 2026-02-10 - US-016
+- Implemented integration tests for the Trello API CLI
+- Files changed:
+  - tests/test_integration.py (created, 302 lines)
+  - tasks/prd.json (updated US-016 to passes: true)
+- **Learnings for future iterations:**
+  - Integration tests use subprocess to run the actual CLI binary with real arguments
+  - Tests gracefully skip if required environment variables (TRELLO_API_KEY, TRELLO_TOKEN, TRELLO_TEST_BOARD_ID) are not set
+  - Tests create real resources (cards, checklists, comments) and clean them up at the end
+  - Test ordering is important - use numbered test names (test_01_, test_02_, etc.) to ensure proper execution order
+  - subprocess.run with capture_output=True allows validation of stdout, stderr, and return codes
+  - Integration tests validate the complete end-to-end workflow: create -> modify -> search -> cleanup
+  - Tests can run with either pytest or unittest (unittest is built-in, pytest may not be installed)
+  - Cleanup is best-effort in test_99_cleanup - don't assert on cleanup failures
+---
