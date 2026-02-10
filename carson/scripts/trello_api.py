@@ -132,6 +132,61 @@ class TrelloClient:
         sys.exit(5)
 
 
+# Command handlers
+def cmd_boards(client, args):
+    """List all boards for the authenticated user."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request('/members/me/boards', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_board(client, args):
+    """Get details for a specific board."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/boards/{args.board_id}', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_board_lists(client, args):
+    """Get all lists on a board."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/boards/{args.board_id}/lists', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_board_cards(client, args):
+    """Get all cards on a board."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/boards/{args.board_id}/cards', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_board_members(client, args):
+    """Get all members of a board."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/boards/{args.board_id}/members', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_board_labels(client, args):
+    """Get all labels on a board."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/boards/{args.board_id}/labels', params)
+    print(json.dumps(result, indent=2))
+
+
 def main():
     """Main entrypoint for the Trello API CLI."""
     parser = argparse.ArgumentParser(
@@ -139,14 +194,62 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
 
-    # Subcommands will be added in subsequent user stories
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
+
+    # boards subcommand
+    parser_boards = subparsers.add_parser('boards', help='List all boards')
+    parser_boards.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # board subcommand
+    parser_board = subparsers.add_parser('board', help='Get board details')
+    parser_board.add_argument('board_id', help='Board ID')
+    parser_board.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # board-lists subcommand
+    parser_board_lists = subparsers.add_parser('board-lists', help='Get lists on a board')
+    parser_board_lists.add_argument('board_id', help='Board ID')
+    parser_board_lists.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # board-cards subcommand
+    parser_board_cards = subparsers.add_parser('board-cards', help='Get cards on a board')
+    parser_board_cards.add_argument('board_id', help='Board ID')
+    parser_board_cards.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # board-members subcommand
+    parser_board_members = subparsers.add_parser('board-members', help='Get board members')
+    parser_board_members.add_argument('board_id', help='Board ID')
+    parser_board_members.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # board-labels subcommand
+    parser_board_labels = subparsers.add_parser('board-labels', help='Get board labels')
+    parser_board_labels.add_argument('board_id', help='Board ID')
+    parser_board_labels.add_argument('--fields', help='Comma-separated list of fields to return')
 
     args = parser.parse_args()
 
     if not args.command:
         parser.print_help()
         return 0
+
+    # Initialize client
+    client = TrelloClient()
+
+    # Route to command handlers
+    if args.command == 'boards':
+        cmd_boards(client, args)
+    elif args.command == 'board':
+        cmd_board(client, args)
+    elif args.command == 'board-lists':
+        cmd_board_lists(client, args)
+    elif args.command == 'board-cards':
+        cmd_board_cards(client, args)
+    elif args.command == 'board-members':
+        cmd_board_members(client, args)
+    elif args.command == 'board-labels':
+        cmd_board_labels(client, args)
+    else:
+        parser.print_help()
+        return 1
 
     return 0
 
