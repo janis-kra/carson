@@ -38,3 +38,16 @@
   - Tests can run with either pytest or unittest (unittest is built-in, pytest may not be installed)
   - Cleanup is best-effort in test_99_cleanup - don't assert on cleanup failures
 ---
+## 2026-02-10 - US-017
+- Installed the Trello skill via symlink to ~/.claude/skills/trello
+- Files changed:
+  - Created symlink: ~/.claude/skills/trello -> /home/claude/workspace/carson
+  - tasks/prd.json (updated US-017 to passes: true)
+- **Learnings for future iterations:**
+  - Claude Code discovers skills from ~/.claude/skills/ directory
+  - Each skill needs a SKILL.md file with frontmatter (name, description, allowed-tools)
+  - Symlink allows the skill to be available without copying files
+  - The skill directory must contain both SKILL.md and the scripts/ directory
+  - Skill CLI can be invoked via the symlinked path
+  - Skill structure validated: SKILL.md frontmatter includes "trello" name, description with trigger phrases, allowed-tools
+---

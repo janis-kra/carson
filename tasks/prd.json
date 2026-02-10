@@ -266,8 +266,8 @@
         "Typecheck passes"
       ],
       "priority": 17,
-      "passes": false,
-      "notes": "Symlink command: ln -s /Users/janiskrasemann/dev/workspace/enpit/carson ~/.claude/skills/trello"
+      "passes": true,
+      "notes": "Symlink created: ln -s /home/claude/workspace/carson ~/.claude/skills/trello"
     }
   ]
 }
