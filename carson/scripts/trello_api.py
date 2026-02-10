@@ -226,6 +226,15 @@ def cmd_card_attachments(client, args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_search(client, args):
+    """Search for cards and boards by keyword."""
+    params = {'query': args.query}
+    if args.board:
+        params['idBoards'] = args.board
+    result = client._request('/search', params)
+    print(json.dumps(result, indent=2))
+
+
 def main():
     """Main entrypoint for the Trello API CLI."""
     parser = argparse.ArgumentParser(
@@ -287,6 +296,11 @@ def main():
     parser_card_attachments = subparsers.add_parser('card-attachments', help='Get card attachments')
     parser_card_attachments.add_argument('card_id', help='Card ID')
 
+    # search subcommand
+    parser_search = subparsers.add_parser('search', help='Search for cards and boards')
+    parser_search.add_argument('query', help='Search query')
+    parser_search.add_argument('--board', help='Optional board ID to scope search')
+
     args = parser.parse_args()
 
     if not args.command:
@@ -319,6 +333,8 @@ def main():
         cmd_card_actions(client, args)
     elif args.command == 'card-attachments':
         cmd_card_attachments(client, args)
+    elif args.command == 'search':
+        cmd_search(client, args)
     else:
         parser.print_help()
         return 1
