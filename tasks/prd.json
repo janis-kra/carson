@@ -1,0 +1,273 @@
+{
+  "project": "Carson",
+  "branchName": "ralph/trello-api-skill",
+  "description": "Trello API Skill for Claude Code - A single-file Python CLI that wraps the Trello REST API, enabling Claude to read and write Trello data with rate limiting and confirmation-guarded write operations",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Project scaffolding",
+      "description": "As a developer, I want the project structure in place so that subsequent stories have files to work in.",
+      "acceptanceCriteria": [
+        "carson/scripts/ directory exists",
+        "carson/scripts/trello_api.py created with shebang, encoding header, and empty main() entrypoint",
+        "carson/SKILL.md created with frontmatter (name, description, allowed-tools) and placeholder body",
+        "python3 scripts/trello_api.py --help runs without error (even if no subcommands yet)",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "TrelloClient core — auth and URL building",
+      "description": "As a developer, I want a TrelloClient class that reads credentials from env vars and builds Trello API URLs so that all subcommands share one HTTP layer.",
+      "acceptanceCriteria": [
+        "TrelloClient.__init__ reads TRELLO_API_KEY and TRELLO_TOKEN from os.environ",
+        "Missing env vars prints helpful message to stderr and exits with code 2",
+        "_build_url(path, params) returns https://api.trello.com/1{path}?key=...&token=...&{params}",
+        "Extra query params are URL-encoded correctly",
+        "Python 3.8 compatible (no walrus operator, no match/case)",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "TrelloClient core — throttling and retry",
+      "description": "As a developer, I want proactive throttling and exponential backoff so the skill stays under Trello's rate limit.",
+      "acceptanceCriteria": [
+        "_throttle() sleeps random 0.5-2.0s before every request",
+        "_request(path, params, method, body) supports GET, POST, PUT, DELETE via urllib.request.Request",
+        "POST/PUT requests JSON-encode body and set Content-Type: application/json",
+        "On HTTP 429: retries up to 5 times with backoff = min(2^attempt, 60) + jitter (0 to 50% of backoff)",
+        "Distinct exit codes: 3=401 auth error, 4=404 not found, 5=429 retries exhausted",
+        "Non-429 HTTP errors print status + response body to stderr and exit with code 1",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Read subcommands — boards and board details",
+      "description": "As a user, I want to list my boards and inspect a single board so Claude can answer questions about my Trello workspace.",
+      "acceptanceCriteria": [
+        "boards --fields subcommand calls GET /members/me/boards",
+        "board <board_id> --fields subcommand calls GET /boards/{id}",
+        "board-lists <board_id> --fields subcommand calls GET /boards/{id}/lists",
+        "board-cards <board_id> --fields subcommand calls GET /boards/{id}/cards",
+        "board-members <board_id> --fields subcommand calls GET /boards/{id}/members",
+        "board-labels <board_id> --fields subcommand calls GET /boards/{id}/labels",
+        "--fields accepts comma-separated field names and passes them as fields query param",
+        "All output is valid JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Read subcommands — lists and cards",
+      "description": "As a user, I want to drill into lists and individual cards so Claude can give me detailed card info.",
+      "acceptanceCriteria": [
+        "list-cards <list_id> --fields subcommand calls GET /lists/{id}/cards",
+        "card <card_id> --fields subcommand calls GET /cards/{id}",
+        "card-checklists <card_id> subcommand calls GET /cards/{id}/checklists",
+        "card-actions <card_id> --limit subcommand calls GET /cards/{id}/actions (default limit 10)",
+        "card-attachments <card_id> subcommand calls GET /cards/{id}/attachments",
+        "All output is valid JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Search subcommand",
+      "description": "As a user, I want to search Trello by keyword so Claude can find cards/boards without knowing IDs.",
+      "acceptanceCriteria": [
+        "search <query> --board subcommand calls GET /search with query param",
+        "--board optionally scopes search to a single board via idBoards param",
+        "Returns JSON with cards and boards arrays",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Write subcommand — comment on card",
+      "description": "As a user, I want Claude to post comments on cards so it can leave status updates or notes.",
+      "acceptanceCriteria": [
+        "comment <card_id> <text> --confirm subcommand calls POST /cards/{id}/actions/comments with text body",
+        "Without --confirm flag: prints warning to stderr and exits with code 6",
+        "Returns the created comment JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Write subcommand — move card",
+      "description": "As a user, I want Claude to move a card to a different list so it can update board status.",
+      "acceptanceCriteria": [
+        "move-card <card_id> <list_id> --confirm subcommand calls PUT /cards/{id} with idList in body",
+        "Without --confirm: exits with code 6",
+        "Returns updated card JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Write subcommand — create card",
+      "description": "As a user, I want Claude to create new cards on a list so it can add tasks to my board.",
+      "acceptanceCriteria": [
+        "create-card <list_id> <name> --desc --confirm subcommand calls POST /lists/{id}/cards with name and optional desc",
+        "Without --confirm: exits with code 6",
+        "Returns created card JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Write subcommands — labels",
+      "description": "As a user, I want Claude to add and remove labels on cards so it can categorize work.",
+      "acceptanceCriteria": [
+        "add-label <card_id> <label_id> --confirm subcommand calls POST /cards/{id}/idLabels with value",
+        "remove-label <card_id> <label_id> --confirm subcommand calls DELETE /cards/{id}/idLabels/{idLabel}",
+        "Without --confirm: exits with code 6",
+        "Returns response JSON to stdout",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Write subcommands — checklist management",
+      "description": "As a user, I want Claude to add/remove checklists and their items so it can manage task breakdowns.",
+      "acceptanceCriteria": [
+        "add-checklist <card_id> <name> --confirm subcommand calls POST /cards/{id}/checklists with name",
+        "remove-checklist <checklist_id> --confirm subcommand calls DELETE /checklists/{id}",
+        "add-checkitem <checklist_id> <name> --confirm subcommand calls POST /checklists/{id}/checkItems with name",
+        "remove-checkitem <checklist_id> <item_id> --confirm subcommand calls DELETE /checklists/{id}/checkItems/{idCheckItem}",
+        "Without --confirm: exits with code 6",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "Write subcommands — check/uncheck items",
+      "description": "As a user, I want Claude to check and uncheck checklist items so it can track progress.",
+      "acceptanceCriteria": [
+        "check-item <card_id> <item_id> --confirm subcommand calls PUT /cards/{id}/checkItem/{idCheckItem} with state=complete",
+        "uncheck-item <card_id> <item_id> --confirm subcommand calls PUT /cards/{id}/checkItem/{idCheckItem} with state=incomplete",
+        "Without --confirm: exits with code 6",
+        "Typecheck passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Transparency signature on generated content",
+      "description": "As a Trello user, I want all comments and card descriptions created by the skill to include a signature so it's clear they were generated by an AI tool.",
+      "acceptanceCriteria": [
+        "The comment subcommand appends the transparency signature to comment text before posting",
+        "The create-card subcommand appends the signature to the card description (or uses it as description if --desc not provided)",
+        "The signature is a module-level constant SIGNATURE set to the string ending with 'via Claude Code'",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Signature text: \\n\\n---\\n🤖 Generated with Carson Trello API Skill via Claude Code"
+    },
+    {
+      "id": "US-014",
+      "title": "SKILL.md — full skill definition",
+      "description": "As a Claude Code user, I want the SKILL.md to contain complete usage docs so Claude knows how to use every subcommand and follows proper workflows.",
+      "acceptanceCriteria": [
+        "Frontmatter has name: trello, description with trigger phrases, allowed-tools: Read, Bash",
+        "Body has sections: overview, prerequisites, usage syntax, read commands table, write commands table, workflow patterns, error codes, output tips",
+        "Workflow patterns cover: read drill-down, move card flow, checklist management, commenting, labeling, card creation",
+        "Documents the --confirm requirement for all write operations",
+        "Instructs Claude to always confirm with the user before passing --confirm",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Unit tests",
+      "description": "As a developer, I want unit tests covering the TrelloClient internals so I can refactor with confidence.",
+      "acceptanceCriteria": [
+        "Test file at tests/test_trello_api.py",
+        "Tests URL building with various paths and params",
+        "Tests --fields parsing for comma-separated values",
+        "Tests argparse subcommand routing (correct function called for each subcommand)",
+        "Tests exit code 2 when env vars are missing",
+        "Tests exit code 6 when --confirm is missing on write subcommands",
+        "Tests exponential backoff timing logic (mocked sleep)",
+        "Tests JSON body encoding for POST/PUT requests",
+        "All HTTP mocked via unittest.mock — no live API calls",
+        "Tests pass with python3 -m pytest tests/test_trello_api.py",
+        "Typecheck passes"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "Integration tests",
+      "description": "As a developer, I want an integration test script that validates the skill against a real Trello board so I can verify end-to-end correctness.",
+      "acceptanceCriteria": [
+        "Test file at tests/test_integration.py",
+        "Requires TRELLO_API_KEY, TRELLO_TOKEN, and TRELLO_TEST_BOARD_ID env vars",
+        "Tests: list boards, get board lists, create card, comment on card, add checklist, add checkitem, check item, uncheck item, add label, move card, search, cleanup",
+        "Skips gracefully if env vars are not set (not a failure)",
+        "Runs with python3 -m pytest tests/test_integration.py -v",
+        "Typecheck passes"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "Installation and symlink",
+      "description": "As a user, I want to install the skill with a single command so Claude Code discovers it automatically.",
+      "acceptanceCriteria": [
+        "Running ln -s to ~/.claude/skills/trello makes the skill available",
+        "New Claude Code session recognizes the trello skill",
+        "Asking about Trello triggers the skill",
+        "Typecheck passes"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Symlink command: ln -s /Users/janiskrasemann/dev/workspace/enpit/carson ~/.claude/skills/trello"
+    }
+  ]
+}
