@@ -1,0 +1,7 @@
+## Codebase Patterns
+- Python skill in carson/scripts/trello_api.py
+- SKILL.md in carson/ directory contains skill definition for Claude Code
+- All write operations require --confirm flag or exit with code 6
+- Transparency signature appended to all AI-generated content
+- Exit codes: 2=missing env vars, 3=401 auth, 4=404, 5=rate limit exhausted, 6=missing confirm
+---
