@@ -16,6 +16,10 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 
 
+# Transparency signature for AI-generated content
+SIGNATURE = "\n\n---\n🤖 Generated with Carson Trello API Skill via Claude Code"
+
+
 class TrelloClient:
     """HTTP client for the Trello REST API with auth and URL building."""
 
@@ -235,6 +239,143 @@ def cmd_search(client, args):
     print(json.dumps(result, indent=2))
 
 
+# Write command handlers
+
+def cmd_comment(client, args):
+    """Post a comment on a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    text_with_signature = args.text + SIGNATURE
+    body = {'text': text_with_signature}
+    result = client._request(f'/cards/{args.card_id}/actions/comments', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_move_card(client, args):
+    """Move a card to a different list."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'idList': args.list_id}
+    result = client._request(f'/cards/{args.card_id}', body=body, method='PUT')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_create_card(client, args):
+    """Create a new card on a list."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'name': args.name}
+    if args.desc:
+        body['desc'] = args.desc + SIGNATURE
+    else:
+        body['desc'] = SIGNATURE.strip()
+
+    result = client._request(f'/lists/{args.list_id}/cards', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_add_label(client, args):
+    """Add a label to a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'value': args.label_id}
+    result = client._request(f'/cards/{args.card_id}/idLabels', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_remove_label(client, args):
+    """Remove a label from a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    result = client._request(f'/cards/{args.card_id}/idLabels/{args.label_id}', method='DELETE')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_add_checklist(client, args):
+    """Add a checklist to a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'name': args.name}
+    result = client._request(f'/cards/{args.card_id}/checklists', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_remove_checklist(client, args):
+    """Remove a checklist."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    result = client._request(f'/checklists/{args.checklist_id}', method='DELETE')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_add_checkitem(client, args):
+    """Add an item to a checklist."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'name': args.name}
+    result = client._request(f'/checklists/{args.checklist_id}/checkItems', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_remove_checkitem(client, args):
+    """Remove an item from a checklist."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    result = client._request(f'/checklists/{args.checklist_id}/checkItems/{args.item_id}', method='DELETE')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_check_item(client, args):
+    """Mark a checklist item as complete."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'state': 'complete'}
+    result = client._request(f'/cards/{args.card_id}/checkItem/{args.item_id}', body=body, method='PUT')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_uncheck_item(client, args):
+    """Mark a checklist item as incomplete."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'state': 'incomplete'}
+    result = client._request(f'/cards/{args.card_id}/checkItem/{args.item_id}', body=body, method='PUT')
+    print(json.dumps(result, indent=2))
+
+
 def main():
     """Main entrypoint for the Trello API CLI."""
     parser = argparse.ArgumentParser(
@@ -301,6 +442,73 @@ def main():
     parser_search.add_argument('query', help='Search query')
     parser_search.add_argument('--board', help='Optional board ID to scope search')
 
+    # Write subcommands
+    # comment subcommand
+    parser_comment = subparsers.add_parser('comment', help='Post a comment on a card')
+    parser_comment.add_argument('card_id', help='Card ID')
+    parser_comment.add_argument('text', help='Comment text')
+    parser_comment.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # move-card subcommand
+    parser_move_card = subparsers.add_parser('move-card', help='Move a card to a different list')
+    parser_move_card.add_argument('card_id', help='Card ID')
+    parser_move_card.add_argument('list_id', help='Target list ID')
+    parser_move_card.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # create-card subcommand
+    parser_create_card = subparsers.add_parser('create-card', help='Create a new card')
+    parser_create_card.add_argument('list_id', help='List ID')
+    parser_create_card.add_argument('name', help='Card name')
+    parser_create_card.add_argument('--desc', help='Optional card description')
+    parser_create_card.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # add-label subcommand
+    parser_add_label = subparsers.add_parser('add-label', help='Add a label to a card')
+    parser_add_label.add_argument('card_id', help='Card ID')
+    parser_add_label.add_argument('label_id', help='Label ID')
+    parser_add_label.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # remove-label subcommand
+    parser_remove_label = subparsers.add_parser('remove-label', help='Remove a label from a card')
+    parser_remove_label.add_argument('card_id', help='Card ID')
+    parser_remove_label.add_argument('label_id', help='Label ID')
+    parser_remove_label.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # add-checklist subcommand
+    parser_add_checklist = subparsers.add_parser('add-checklist', help='Add a checklist to a card')
+    parser_add_checklist.add_argument('card_id', help='Card ID')
+    parser_add_checklist.add_argument('name', help='Checklist name')
+    parser_add_checklist.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # remove-checklist subcommand
+    parser_remove_checklist = subparsers.add_parser('remove-checklist', help='Remove a checklist')
+    parser_remove_checklist.add_argument('checklist_id', help='Checklist ID')
+    parser_remove_checklist.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # add-checkitem subcommand
+    parser_add_checkitem = subparsers.add_parser('add-checkitem', help='Add an item to a checklist')
+    parser_add_checkitem.add_argument('checklist_id', help='Checklist ID')
+    parser_add_checkitem.add_argument('name', help='Item name')
+    parser_add_checkitem.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # remove-checkitem subcommand
+    parser_remove_checkitem = subparsers.add_parser('remove-checkitem', help='Remove an item from a checklist')
+    parser_remove_checkitem.add_argument('checklist_id', help='Checklist ID')
+    parser_remove_checkitem.add_argument('item_id', help='Check item ID')
+    parser_remove_checkitem.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # check-item subcommand
+    parser_check_item = subparsers.add_parser('check-item', help='Mark a checklist item as complete')
+    parser_check_item.add_argument('card_id', help='Card ID')
+    parser_check_item.add_argument('item_id', help='Check item ID')
+    parser_check_item.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # uncheck-item subcommand
+    parser_uncheck_item = subparsers.add_parser('uncheck-item', help='Mark a checklist item as incomplete')
+    parser_uncheck_item.add_argument('card_id', help='Card ID')
+    parser_uncheck_item.add_argument('item_id', help='Check item ID')
+    parser_uncheck_item.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
     args = parser.parse_args()
 
     if not args.command:
@@ -335,6 +543,29 @@ def main():
         cmd_card_attachments(client, args)
     elif args.command == 'search':
         cmd_search(client, args)
+    # Write commands
+    elif args.command == 'comment':
+        cmd_comment(client, args)
+    elif args.command == 'move-card':
+        cmd_move_card(client, args)
+    elif args.command == 'create-card':
+        cmd_create_card(client, args)
+    elif args.command == 'add-label':
+        cmd_add_label(client, args)
+    elif args.command == 'remove-label':
+        cmd_remove_label(client, args)
+    elif args.command == 'add-checklist':
+        cmd_add_checklist(client, args)
+    elif args.command == 'remove-checklist':
+        cmd_remove_checklist(client, args)
+    elif args.command == 'add-checkitem':
+        cmd_add_checkitem(client, args)
+    elif args.command == 'remove-checkitem':
+        cmd_remove_checkitem(client, args)
+    elif args.command == 'check-item':
+        cmd_check_item(client, args)
+    elif args.command == 'uncheck-item':
+        cmd_uncheck_item(client, args)
     else:
         parser.print_help()
         return 1
