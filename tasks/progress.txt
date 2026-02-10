@@ -4,4 +4,22 @@
 - All write operations require --confirm flag or exit with code 6
 - Transparency signature appended to all AI-generated content
 - Exit codes: 2=missing env vars, 3=401 auth, 4=404, 5=rate limit exhausted, 6=missing confirm
+- Tests use unittest.mock to mock HTTP calls (no live API calls)
+- Tests run with: python3 -m unittest tests/test_trello_api.py -v
+---
+
+## 2026-02-10 - US-015
+- Implemented comprehensive unit tests for the Trello API CLI
+- Files changed:
+  - tests/test_trello_api.py (created, 471 lines)
+  - tasks/progress.txt (created)
+  - tasks/prd.json (updated US-015 to passes: true)
+- **Learnings for future iterations:**
+  - All HTTP requests are mocked using unittest.mock - no live API calls in unit tests
+  - Test environment variables must be mocked with @patch.dict(os.environ, {...})
+  - For argparse routing tests, need to set environment variables before calling main()
+  - Mock context managers (like urlopen) need both __enter__ and __exit__ methods
+  - Tests cover: URL building, field parsing, argparse routing, confirm flag, exit codes, backoff logic, JSON encoding
+  - All 34 tests pass successfully with python3 -m unittest
+  - Python syntax validation done with py_compile module (mypy not available)
 ---

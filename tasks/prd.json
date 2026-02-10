@@ -15,12 +15,12 @@
         "Typecheck passes"
       ],
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-002",
-      "title": "TrelloClient core — auth and URL building",
+      "title": "TrelloClient core \u2014 auth and URL building",
       "description": "As a developer, I want a TrelloClient class that reads credentials from env vars and builds Trello API URLs so that all subcommands share one HTTP layer.",
       "acceptanceCriteria": [
         "TrelloClient.__init__ reads TRELLO_API_KEY and TRELLO_TOKEN from os.environ",
@@ -31,12 +31,12 @@
         "Typecheck passes"
       ],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-003",
-      "title": "TrelloClient core — throttling and retry",
+      "title": "TrelloClient core \u2014 throttling and retry",
       "description": "As a developer, I want proactive throttling and exponential backoff so the skill stays under Trello's rate limit.",
       "acceptanceCriteria": [
         "_throttle() sleeps random 0.5-2.0s before every request",
@@ -48,12 +48,12 @@
         "Typecheck passes"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-004",
-      "title": "Read subcommands — boards and board details",
+      "title": "Read subcommands \u2014 boards and board details",
       "description": "As a user, I want to list my boards and inspect a single board so Claude can answer questions about my Trello workspace.",
       "acceptanceCriteria": [
         "boards --fields subcommand calls GET /members/me/boards",
@@ -67,12 +67,12 @@
         "Typecheck passes"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-005",
-      "title": "Read subcommands — lists and cards",
+      "title": "Read subcommands \u2014 lists and cards",
       "description": "As a user, I want to drill into lists and individual cards so Claude can give me detailed card info.",
       "acceptanceCriteria": [
         "list-cards <list_id> --fields subcommand calls GET /lists/{id}/cards",
@@ -84,7 +84,7 @@
         "Typecheck passes"
       ],
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -98,12 +98,12 @@
         "Typecheck passes"
       ],
       "priority": 6,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-007",
-      "title": "Write subcommand — comment on card",
+      "title": "Write subcommand \u2014 comment on card",
       "description": "As a user, I want Claude to post comments on cards so it can leave status updates or notes.",
       "acceptanceCriteria": [
         "comment <card_id> <text> --confirm subcommand calls POST /cards/{id}/actions/comments with text body",
@@ -112,12 +112,12 @@
         "Typecheck passes"
       ],
       "priority": 7,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-008",
-      "title": "Write subcommand — move card",
+      "title": "Write subcommand \u2014 move card",
       "description": "As a user, I want Claude to move a card to a different list so it can update board status.",
       "acceptanceCriteria": [
         "move-card <card_id> <list_id> --confirm subcommand calls PUT /cards/{id} with idList in body",
@@ -126,12 +126,12 @@
         "Typecheck passes"
       ],
       "priority": 8,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-009",
-      "title": "Write subcommand — create card",
+      "title": "Write subcommand \u2014 create card",
       "description": "As a user, I want Claude to create new cards on a list so it can add tasks to my board.",
       "acceptanceCriteria": [
         "create-card <list_id> <name> --desc --confirm subcommand calls POST /lists/{id}/cards with name and optional desc",
@@ -140,12 +140,12 @@
         "Typecheck passes"
       ],
       "priority": 9,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-010",
-      "title": "Write subcommands — labels",
+      "title": "Write subcommands \u2014 labels",
       "description": "As a user, I want Claude to add and remove labels on cards so it can categorize work.",
       "acceptanceCriteria": [
         "add-label <card_id> <label_id> --confirm subcommand calls POST /cards/{id}/idLabels with value",
@@ -155,12 +155,12 @@
         "Typecheck passes"
       ],
       "priority": 10,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-011",
-      "title": "Write subcommands — checklist management",
+      "title": "Write subcommands \u2014 checklist management",
       "description": "As a user, I want Claude to add/remove checklists and their items so it can manage task breakdowns.",
       "acceptanceCriteria": [
         "add-checklist <card_id> <name> --confirm subcommand calls POST /cards/{id}/checklists with name",
@@ -171,12 +171,12 @@
         "Typecheck passes"
       ],
       "priority": 11,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
       "id": "US-012",
-      "title": "Write subcommands — check/uncheck items",
+      "title": "Write subcommands \u2014 check/uncheck items",
       "description": "As a user, I want Claude to check and uncheck checklist items so it can track progress.",
       "acceptanceCriteria": [
         "check-item <card_id> <item_id> --confirm subcommand calls PUT /cards/{id}/checkItem/{idCheckItem} with state=complete",
@@ -185,7 +185,7 @@
         "Typecheck passes"
       ],
       "priority": 12,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -199,12 +199,12 @@
         "Typecheck passes"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": "Signature text: \\n\\n---\\n🤖 Generated with Carson Trello API Skill via Claude Code"
+      "passes": true,
+      "notes": "Signature text: \\n\\n---\\n\ud83e\udd16 Generated with Carson Trello API Skill via Claude Code"
     },
     {
       "id": "US-014",
-      "title": "SKILL.md — full skill definition",
+      "title": "SKILL.md \u2014 full skill definition",
       "description": "As a Claude Code user, I want the SKILL.md to contain complete usage docs so Claude knows how to use every subcommand and follows proper workflows.",
       "acceptanceCriteria": [
         "Frontmatter has name: trello, description with trigger phrases, allowed-tools: Read, Bash",
@@ -215,7 +215,7 @@
         "Typecheck passes"
       ],
       "priority": 14,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
@@ -231,12 +231,12 @@
         "Tests exit code 6 when --confirm is missing on write subcommands",
         "Tests exponential backoff timing logic (mocked sleep)",
         "Tests JSON body encoding for POST/PUT requests",
-        "All HTTP mocked via unittest.mock — no live API calls",
+        "All HTTP mocked via unittest.mock \u2014 no live API calls",
         "Tests pass with python3 -m pytest tests/test_trello_api.py",
         "Typecheck passes"
       ],
       "priority": 15,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {
