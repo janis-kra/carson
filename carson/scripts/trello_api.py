@@ -187,6 +187,45 @@ def cmd_board_labels(client, args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_list_cards(client, args):
+    """Get all cards on a list."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/lists/{args.list_id}/cards', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_card(client, args):
+    """Get details for a specific card."""
+    params = {}
+    if args.fields:
+        params['fields'] = args.fields
+    result = client._request(f'/cards/{args.card_id}', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_card_checklists(client, args):
+    """Get all checklists on a card."""
+    result = client._request(f'/cards/{args.card_id}/checklists')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_card_actions(client, args):
+    """Get actions (activity history) for a card."""
+    params = {}
+    if args.limit:
+        params['limit'] = str(args.limit)
+    result = client._request(f'/cards/{args.card_id}/actions', params)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_card_attachments(client, args):
+    """Get all attachments on a card."""
+    result = client._request(f'/cards/{args.card_id}/attachments')
+    print(json.dumps(result, indent=2))
+
+
 def main():
     """Main entrypoint for the Trello API CLI."""
     parser = argparse.ArgumentParser(
@@ -225,6 +264,29 @@ def main():
     parser_board_labels.add_argument('board_id', help='Board ID')
     parser_board_labels.add_argument('--fields', help='Comma-separated list of fields to return')
 
+    # list-cards subcommand
+    parser_list_cards = subparsers.add_parser('list-cards', help='Get cards on a list')
+    parser_list_cards.add_argument('list_id', help='List ID')
+    parser_list_cards.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # card subcommand
+    parser_card = subparsers.add_parser('card', help='Get card details')
+    parser_card.add_argument('card_id', help='Card ID')
+    parser_card.add_argument('--fields', help='Comma-separated list of fields to return')
+
+    # card-checklists subcommand
+    parser_card_checklists = subparsers.add_parser('card-checklists', help='Get checklists on a card')
+    parser_card_checklists.add_argument('card_id', help='Card ID')
+
+    # card-actions subcommand
+    parser_card_actions = subparsers.add_parser('card-actions', help='Get card activity history')
+    parser_card_actions.add_argument('card_id', help='Card ID')
+    parser_card_actions.add_argument('--limit', type=int, default=10, help='Number of actions to return (default: 10)')
+
+    # card-attachments subcommand
+    parser_card_attachments = subparsers.add_parser('card-attachments', help='Get card attachments')
+    parser_card_attachments.add_argument('card_id', help='Card ID')
+
     args = parser.parse_args()
 
     if not args.command:
@@ -247,6 +309,16 @@ def main():
         cmd_board_members(client, args)
     elif args.command == 'board-labels':
         cmd_board_labels(client, args)
+    elif args.command == 'list-cards':
+        cmd_list_cards(client, args)
+    elif args.command == 'card':
+        cmd_card(client, args)
+    elif args.command == 'card-checklists':
+        cmd_card_checklists(client, args)
+    elif args.command == 'card-actions':
+        cmd_card_actions(client, args)
+    elif args.command == 'card-attachments':
+        cmd_card_attachments(client, args)
     else:
         parser.print_help()
         return 1
