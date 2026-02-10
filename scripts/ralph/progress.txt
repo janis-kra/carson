@@ -1,0 +1,109 @@
+# Ralph Progress Log
+Started: Tue Feb 10 11:05:47 UTC 2026
+---
+
+## Codebase Patterns
+- The Trello skill lives in carson/scripts/trello_api.py (single-file implementation)
+- SKILL.md frontmatter requires: name, description, allowed-tools
+- Command handler pattern: `def cmd_NAME(client, args):` functions that receive TrelloClient and parsed args
+- argparse subparsers create subcommands, routing happens via if/elif chain in main()
+- All write commands must check `args.confirm` flag and exit with code 6 if not present
+- SIGNATURE constant appended to all AI-generated content (comments, card descriptions)
+- TrelloClient handles auth, URL building, throttling, retry logic with exponential backoff
+- urllib.request.Request with method parameter for HTTP verb control (GET/POST/PUT/DELETE)
+- JSON output: json.dumps(result, indent=2) to stdout, errors to stderr
+- Exit codes: 0=success, 1=general error, 2=missing env vars, 3=401 auth, 4=404, 5=429 exhausted, 6=missing --confirm
+---
+
+## 2026-02-10 11:10 UTC - US-001
+- Implemented project scaffolding
+- Files changed:
+  - Created carson/scripts/trello_api.py with shebang, encoding header, argparse setup
+  - Created carson/SKILL.md with frontmatter and placeholder documentation
+- **Learnings for future iterations:**
+  - The project structure uses carson/ as the root directory for the skill
+  - SKILL.md requires frontmatter with name, description, and allowed-tools
+  - Basic Python syntax checking with py_compile is sufficient for type validation when mypy/pyright aren't available
+  - The --help command works immediately with argparse even without subcommands
+---
+
+## 2026-02-10 11:12 UTC - US-002
+- Implemented TrelloClient core with auth and URL building
+- Files changed:
+  - carson/scripts/trello_api.py: Added TrelloClient class with __init__, _build_url method
+- **Learnings for future iterations:**
+  - urllib.parse.urlencode handles URL encoding for query parameters automatically
+  - TrelloClient checks env vars in __init__ and exits with code 2 if missing
+  - The BASE_URL constant should be set to https://api.trello.com/1
+  - Python 3.8 compatibility confirmed: f-strings work, no walrus operator or match/case used
+  - Testing approach: Create small test scripts to verify URL building and error handling
+---
+
+## 2026-02-10 11:15 UTC - US-003
+- Implemented TrelloClient throttling and retry logic
+- Files changed:
+  - carson/scripts/trello_api.py: Added _throttle(), _request() with retry logic
+- **Learnings for future iterations:**
+  - random.uniform(0.5, 2.0) provides proactive rate limiting
+  - urllib.request.Request accepts method parameter for HTTP verb control
+  - JSON body encoding: json.dumps(body).encode("utf-8") with Content-Type header
+  - Exponential backoff formula: min(2^attempt, 60) + jitter for retry delays
+  - HTTPError handling needs to read e.read().decode() before exit for error messages
+  - Exit codes are critical for automation: 3=401, 4=404, 5=429 exhausted, 1=other errors
+---
+
+## 2026-02-10 11:18 UTC - US-004
+- Implemented read subcommands for boards and board details
+- Files changed:
+  - carson/scripts/trello_api.py: Added 6 command handlers and argparse subparsers
+- **Learnings for future iterations:**
+  - Command handler pattern: def cmd_NAME(client, args) functions
+  - argparse subparsers.add_parser() creates subcommands
+  - --fields is an optional argument passed directly to API as query param
+  - JSON output: json.dumps(result, indent=2) for pretty printing
+  - Main routing: if/elif chain to dispatch to command handlers
+  - TrelloClient instance is created once in main() and passed to handlers
+---
+
+## 2026-02-10 11:20 UTC - US-005
+- Implemented read subcommands for lists and cards
+- Files changed:
+  - carson/scripts/trello_api.py: Added 5 command handlers for lists/cards
+- **Learnings for future iterations:**
+  - card-actions has --limit parameter with default value (type=int, default=10)
+  - Some subcommands don't need --fields (like card-checklists, card-attachments)
+  - Pattern consistent: cmd handler -> argparse subparser -> routing in main()
+---
+
+## 2026-02-10 11:22 UTC - US-006
+- Implemented search subcommand
+- Files changed:
+  - carson/scripts/trello_api.py: Added cmd_search handler
+- **Learnings for future iterations:**
+  - Search uses query param and optional idBoards for board scoping
+  - Pattern continues: handler, parser, routing
+---
+
+## 2026-02-10 11:25 UTC - US-007 to US-013
+- Implemented all write subcommands with --confirm validation and transparency signature
+- Files changed:
+  - carson/scripts/trello_api.py: Added 11 write command handlers, SIGNATURE constant
+- **Learnings for future iterations:**
+  - All write commands follow same pattern: check --confirm flag, exit code 6 if missing
+  - SIGNATURE constant makes transparency marking consistent across all AI-generated content
+  - Comment subcommand appends signature to text before posting
+  - Create-card appends signature to description (or uses as desc if none provided)
+  - POST requests use body parameter, DELETE uses method='DELETE'
+  - PUT requests for check/uncheck use body with state parameter
+---
+
+## 2026-02-10 11:28 UTC - US-014
+- Completed SKILL.md documentation
+- Files changed:
+  - carson/SKILL.md: Added complete documentation with tables and workflow patterns
+- **Learnings for future iterations:**
+  - SKILL.md serves as the primary reference for Claude Code to understand skill usage
+  - Tables provide quick reference for command syntax
+  - Workflow patterns teach Claude Code how to chain commands effectively
+  - Critical to emphasize --confirm requirement for write operations
+---
