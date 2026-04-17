@@ -19,7 +19,7 @@ Before using this skill, ensure the following environment variables are set:
 ## Usage Syntax
 
 ```bash
-python3 carson/scripts/trello_api.py <command> [arguments] [options]
+python3 ~/.claude/skills/trello/scripts/trello_api.py <command> [arguments] [options]
 ```
 
 All commands output JSON to stdout. Use `jq` or parse the JSON output to extract specific fields.
@@ -54,6 +54,8 @@ The `--fields` parameter accepts comma-separated field names (e.g., `id,name,des
 | `create-card <list_id> <name> --desc <desc> --confirm` | Create a new card on a list | `create-card xyz789 "New Task" --desc "Details" --confirm` |
 | `add-label <card_id> <label_id> --confirm` | Add a label to a card | `add-label def456 lbl123 --confirm` |
 | `remove-label <card_id> <label_id> --confirm` | Remove a label from a card | `remove-label def456 lbl123 --confirm` |
+| `add-member <card_id> <member_id> --confirm` | Add a member to a card | `add-member def456 mem789 --confirm` |
+| `remove-member <card_id> <member_id> --confirm` | Remove a member from a card | `remove-member def456 mem789 --confirm` |
 | `add-checklist <card_id> <name> --confirm` | Add a checklist to a card | `add-checklist def456 "Tasks" --confirm` |
 | `remove-checklist <checklist_id> --confirm` | Remove a checklist | `remove-checklist chk123 --confirm` |
 | `add-checkitem <checklist_id> <name> --confirm` | Add an item to a checklist | `add-checkitem chk123 "Subtask" --confirm` |
@@ -92,6 +94,11 @@ All write operations append a transparency signature: `🤖 Generated with Carso
 1. Get available labels: `board-labels <board_id>`
 2. Confirm with user which label to add
 3. Add label: `add-label <card_id> <label_id> --confirm`
+
+### Member Assignment
+1. Get board members: `board-members <board_id>`
+2. Confirm with user which member to assign
+3. Assign: `add-member <card_id> <member_id> --confirm`
 
 ### Card Creation
 1. Identify target list: `board-lists <board_id>`
