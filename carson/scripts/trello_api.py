@@ -306,6 +306,29 @@ def cmd_remove_label(client, args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_add_member(client, args):
+    """Add a member to a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    body = {'value': args.member_id}
+    result = client._request(f'/cards/{args.card_id}/idMembers', body=body, method='POST')
+    print(json.dumps(result, indent=2))
+
+
+def cmd_remove_member(client, args):
+    """Remove a member from a card."""
+    if not args.confirm:
+        print("Error: Write operation requires --confirm flag", file=sys.stderr)
+        print("Use --confirm to execute this write operation", file=sys.stderr)
+        sys.exit(6)
+
+    result = client._request(f'/cards/{args.card_id}/idMembers/{args.member_id}', method='DELETE')
+    print(json.dumps(result, indent=2))
+
+
 def cmd_add_checklist(client, args):
     """Add a checklist to a card."""
     if not args.confirm:
@@ -474,6 +497,18 @@ def main():
     parser_remove_label.add_argument('label_id', help='Label ID')
     parser_remove_label.add_argument('--confirm', action='store_true', help='Confirm this write operation')
 
+    # add-member subcommand
+    parser_add_member = subparsers.add_parser('add-member', help='Add a member to a card')
+    parser_add_member.add_argument('card_id', help='Card ID')
+    parser_add_member.add_argument('member_id', help='Member ID')
+    parser_add_member.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
+    # remove-member subcommand
+    parser_remove_member = subparsers.add_parser('remove-member', help='Remove a member from a card')
+    parser_remove_member.add_argument('card_id', help='Card ID')
+    parser_remove_member.add_argument('member_id', help='Member ID')
+    parser_remove_member.add_argument('--confirm', action='store_true', help='Confirm this write operation')
+
     # add-checklist subcommand
     parser_add_checklist = subparsers.add_parser('add-checklist', help='Add a checklist to a card')
     parser_add_checklist.add_argument('card_id', help='Card ID')
@@ -554,6 +589,10 @@ def main():
         cmd_add_label(client, args)
     elif args.command == 'remove-label':
         cmd_remove_label(client, args)
+    elif args.command == 'add-member':
+        cmd_add_member(client, args)
+    elif args.command == 'remove-member':
+        cmd_remove_member(client, args)
     elif args.command == 'add-checklist':
         cmd_add_checklist(client, args)
     elif args.command == 'remove-checklist':

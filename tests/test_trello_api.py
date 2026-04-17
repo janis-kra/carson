@@ -234,6 +234,20 @@ class TestConfirmFlag(unittest.TestCase):
             trello_api.cmd_remove_label(self.client, args)
         self.assertEqual(cm.exception.code, 6)
 
+    def test_add_member_without_confirm_exits_code_6(self):
+        """Test that add-member without --confirm exits with code 6."""
+        args = argparse.Namespace(card_id='123', member_id='456', confirm=False)
+        with self.assertRaises(SystemExit) as cm:
+            trello_api.cmd_add_member(self.client, args)
+        self.assertEqual(cm.exception.code, 6)
+
+    def test_remove_member_without_confirm_exits_code_6(self):
+        """Test that remove-member without --confirm exits with code 6."""
+        args = argparse.Namespace(card_id='123', member_id='456', confirm=False)
+        with self.assertRaises(SystemExit) as cm:
+            trello_api.cmd_remove_member(self.client, args)
+        self.assertEqual(cm.exception.code, 6)
+
     def test_add_checklist_without_confirm_exits_code_6(self):
         """Test that add-checklist without --confirm exits with code 6."""
         args = argparse.Namespace(card_id='123', name='Checklist', confirm=False)
